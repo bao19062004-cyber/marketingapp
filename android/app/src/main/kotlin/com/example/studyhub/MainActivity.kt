@@ -1,4 +1,4 @@
-package com.example.studyhub
+package com.mktapp.app
 
 import io.flutter.embedding.android.FlutterActivity
 
