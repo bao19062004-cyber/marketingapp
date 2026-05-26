@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
 import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthService {
@@ -29,7 +29,7 @@ class AuthService {
       // If not, trigger the popup
       return await _googleSignIn.signIn();
     } catch (e) {
-      print('Error signing in with Google: $e');
+      debugPrint('Error signing in with Google: $e');
       rethrow;
     }
   }
@@ -40,7 +40,7 @@ class AuthService {
       await _googleSignIn.signOut();
       await _googleSignIn.disconnect();
     } catch (e) {
-      print('Error signing out: $e');
+      debugPrint('Error signing out: $e');
     }
   }
 }

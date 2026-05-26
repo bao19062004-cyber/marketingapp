@@ -136,7 +136,7 @@ class _CategoryTagScreenState extends State<CategoryTagScreen>
                 color: AppColors.primary, size: 20),
             const SizedBox(width: 10),
             Text(
-              isCategory ? 'Chỉnh sỮa danh mục' : 'Chỉnh sỮa thẻ',
+              isCategory ? 'Chỉnh sửa danh mục' : 'Chỉnh sửa thẻ',
               style: GoogleFonts.outfit(fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white),
             ),
           ],
@@ -445,7 +445,7 @@ class _CategoryTagScreenState extends State<CategoryTagScreen>
             IconButton(
               onPressed: () => _showEditDialog(cat, true),
               icon: Icon(Icons.edit_rounded, color: AppColors.primary.withOpacity(0.7), size: 19),
-              tooltip: 'Chỉnh sỮa',
+              tooltip: 'Chỉnh sửa',
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
             ),

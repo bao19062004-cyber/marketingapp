@@ -106,7 +106,6 @@ class DashboardScreenState extends State<DashboardScreen> with SingleTickerProvi
       _slideAnim = Tween<Offset>(begin: const Offset(0, 0.1), end: Offset.zero).animate(CurvedAnimation(parent: _animController!, curve: Curves.easeOutCubic));
       _animController!.forward();
     }
-
     final userName = AuthService().currentUser?.displayName?.split(' ').first ?? "bạn";
 
     return Scaffold(

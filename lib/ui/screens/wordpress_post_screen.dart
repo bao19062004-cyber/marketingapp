@@ -378,9 +378,9 @@ class WordPressPostScreenState extends State<WordPressPostScreen> {
     String finalContent = content;
 
     // Upload gallery images and append to content
-    if ((_galleryImages ?? []).isNotEmpty) {
+    if (_galleryImages.isNotEmpty) {
       finalContent += '\n\n<!-- Gallery -->\n<div class="wp-block-gallery has-nested-images columns-3 is-cropped">';
-      for (var img in (_galleryImages ?? [])) {
+      for (var img in _galleryImages) {
         final res = await _service.uploadMedia(img);
         if (res['success']) {
           finalContent += '<figure class="wp-block-image size-large"><img src="${res['url']}" alt="" /></figure>';
@@ -1150,7 +1150,7 @@ class WordPressPostScreenState extends State<WordPressPostScreen> {
             ),
           ]),
           const SizedBox(height: 12),
-          if ((_galleryImages ?? []).isEmpty)
+          if (_galleryImages.isEmpty)
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(20),
@@ -1165,7 +1165,7 @@ class WordPressPostScreenState extends State<WordPressPostScreen> {
               height: 80,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
-                itemCount: (_galleryImages ?? []).length,
+                itemCount: _galleryImages.length,
                 itemBuilder: (context, index) {
                   return Stack(
                     children: [

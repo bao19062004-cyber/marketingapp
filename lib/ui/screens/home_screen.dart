@@ -11,6 +11,8 @@ import 'wordpress_management_screen.dart';
 import 'calendar_screen.dart';
 import 'category_tag_screen.dart';
 import 'media_library_screen.dart';
+import 'history_screen.dart';
+import 'social_media_screen.dart';
 
 class ComingSoonScreen extends StatelessWidget {
   final String title;
@@ -118,6 +120,10 @@ class _HomeScreenState extends State<HomeScreen> {
       const MediaLibraryScreen(),
       // 6: Lịch đăng bài
       const CalendarScreen(),
+      // 7: Lịch sử
+      const HistoryScreen(),
+      // 8: Mạng xã hội
+      const SocialMediaScreen(),
     ];
 
     Widget sidebar = SidebarMenu(
