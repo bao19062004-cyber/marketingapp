@@ -1,5 +1,1 @@
-package com.mktapp.app
-
-import io.flutter.embedding.android.FlutterActivity
-
-class MainActivity : FlutterActivity()
+// Empty file to resolve Kotlin MainActivity redeclaration conflict

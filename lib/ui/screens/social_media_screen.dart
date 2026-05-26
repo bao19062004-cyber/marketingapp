@@ -51,8 +51,19 @@ class _SocialMediaScreenState extends State<SocialMediaScreen> {
             children: [
               Text('Quản lý Mạng Xã Hội', style: GoogleFonts.outfit(fontSize: 28, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
               const SizedBox(height: 6),
-              Text('Tự động hóa đăng bài viết của bạn lên trang Facebook', style: GoogleFonts.inter(fontSize: 14, color: AppColors.textSecondary)),
+              Text('Tự động hóa đăng bài viết của bạn lên Facebook và Instagram', style: GoogleFonts.inter(fontSize: 14, color: AppColors.textSecondary)),
               const SizedBox(height: 24),
+              
+              // Platform Selector
+              Row(
+                children: [
+                  _buildPlatformChip(SocialPlatform.facebook, 'Facebook', Icons.facebook),
+                  const SizedBox(width: 12),
+                  _buildPlatformChip(SocialPlatform.instagram, 'Instagram', Icons.camera_alt),
+                ],
+              ),
+              const SizedBox(height: 24),
+
               Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
@@ -65,6 +76,28 @@ class _SocialMediaScreenState extends State<SocialMediaScreen> {
               _activeTab == 0 ? _buildPublishTab() : _buildConfigTab(),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPlatformChip(SocialPlatform platform, String label, IconData icon) {
+    final bool isSelected = _controller.selectedPlatform == platform;
+    return GestureDetector(
+      onTap: () => setState(() => _controller.selectedPlatform = platform),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.primary.withOpacity(0.2) : AppColors.surface,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: isSelected ? AppColors.primary : AppColors.border),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 18, color: isSelected ? AppColors.primary : AppColors.textMuted),
+            const SizedBox(width: 8),
+            Text(label, style: GoogleFonts.inter(fontSize: 14, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal, color: isSelected ? AppColors.textPrimary : AppColors.textSecondary)),
+          ],
         ),
       ),
     );
@@ -91,34 +124,50 @@ class _SocialMediaScreenState extends State<SocialMediaScreen> {
   }
 
   Widget _buildPublishTab() {
+    final isFB = _controller.selectedPlatform == SocialPlatform.facebook;
     return GlassCard(
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Tạo bài đăng Facebook mới', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+            Text('Tạo bài đăng ${isFB ? "Facebook" : "Instagram"} mới', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
             const SizedBox(height: 16),
-            _buildTextField(controller: _controller.contentController, label: 'Nội dung bài viết', hint: 'Viết gì đó để đăng lên trang Facebook...', maxLines: 5, icon: Icons.chat_bubble_outline),
+            _buildTextField(
+              controller: _controller.contentController, 
+              label: 'Nội dung bài viết', 
+              hint: isFB ? 'Viết gì đó để đăng lên trang Facebook...' : 'Viết chú thích cho ảnh Instagram...', 
+              maxLines: 5, 
+              icon: Icons.chat_bubble_outline
+            ),
             const SizedBox(height: 16),
+            
+            if (!isFB) 
+               Padding(
+                 padding: const EdgeInsets.only(bottom: 8.0),
+                 child: Text('Lưu ý: Instagram yêu cầu đường dẫn ảnh công khai (URL).', style: GoogleFonts.inter(fontSize: 12, color: AppColors.secondary, fontWeight: FontWeight.w500)),
+               ),
+
             _controller.selectedLocalImagePath == null
                 ? Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                     Expanded(
-                      child: _buildTextField(controller: _controller.imageUrlController, label: 'Đường dẫn hình ảnh (Tùy chọn)', hint: 'Nhập URL hình ảnh...', icon: Icons.image_outlined),
+                      child: _buildTextField(controller: _controller.imageUrlController, label: 'Đường dẫn hình ảnh (Bắt buộc với IG)', hint: 'Nhập URL hình ảnh...', icon: Icons.image_outlined),
                     ),
-                    const SizedBox(width: 12),
-                    ElevatedButton.icon(
-                      onPressed: () => _controller.pickLocalImage(() => setState(() {})),
-                      icon: const Icon(Icons.upload_file_rounded, size: 18),
-                      label: Text('Tải ảnh từ máy', style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.surface,
-                        foregroundColor: AppColors.textPrimary,
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: const BorderSide(color: AppColors.border)),
-                        elevation: 0,
+                    if (isFB) ...[
+                      const SizedBox(width: 12),
+                      ElevatedButton.icon(
+                        onPressed: () => _controller.pickLocalImage(() => setState(() {})),
+                        icon: const Icon(Icons.upload_file_rounded, size: 18),
+                        label: Text('Tải ảnh', style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.surface,
+                          foregroundColor: AppColors.textPrimary,
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: const BorderSide(color: AppColors.border)),
+                          elevation: 0,
+                        ),
                       ),
-                    ),
+                    ]
                   ])
                 : _buildLocalImagePreview(),
             const SizedBox(height: 24),
@@ -130,12 +179,25 @@ class _SocialMediaScreenState extends State<SocialMediaScreen> {
                       onSuccess: (id) => _showFeedback('Đã đăng thành công! ID: $id', false),
                       onError: (err) => _showFeedback(err, true),
                     ),
-                    style: ElevatedButton.styleFrom(minimumSize: const Size(double.infinity, 50), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
-                    child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      const Icon(Icons.facebook_rounded, color: Colors.white, size: 20),
-                      const SizedBox(width: 10),
-                      Text('Đăng bài lên Facebook', style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.bold)),
-                    ]),
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 50), 
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      backgroundColor: isFB ? const Color(0xFF1877F2) : null,
+                    ),
+                    child: Ink(
+                      decoration: !isFB ? BoxDecoration(
+                        gradient: const LinearGradient(colors: [Color(0xFF833AB4), Color(0xFFFD1D1D), Color(0xFFFCAF45)]),
+                        borderRadius: BorderRadius.circular(10),
+                      ) : null,
+                      child: Container(
+                        alignment: Alignment.center,
+                        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          Icon(isFB ? Icons.facebook_rounded : Icons.camera_alt, color: Colors.white, size: 20),
+                          const SizedBox(width: 10),
+                          Text('Đăng bài lên ${isFB ? "Facebook" : "Instagram"}', style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white)),
+                        ]),
+                      ),
+                    ),
                   ),
           ],
         ),
@@ -171,13 +233,14 @@ class _SocialMediaScreenState extends State<SocialMediaScreen> {
   }
 
   Widget _buildConfigTab() {
+    final isFB = _controller.selectedPlatform == SocialPlatform.facebook;
     return GlassCard(
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Kết nối tài khoản Facebook Page', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+            Text('Kết nối tài khoản ${isFB ? "Facebook Page" : "Instagram Business"}', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(12),
@@ -187,16 +250,27 @@ class _SocialMediaScreenState extends State<SocialMediaScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Để cấu hình trống hoặc nhập "demo" để chạy ở chế độ mô phỏng đăng bài (Demo/Mock Mode) trực quan.',
+                    'Sử dụng các thông tin định danh và Access Token từ Meta Developers để thực hiện đăng bài.',
                     style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary, height: 1.4),
                   ),
                 ),
               ]),
             ),
             const SizedBox(height: 20),
-            _buildTextField(controller: _controller.pageIdController, label: 'Facebook Page ID', hint: 'Nhập ID trang Facebook...', icon: Icons.pages),
+            _buildTextField(
+              controller: isFB ? _controller.fbPageIdController : _controller.igBusinessIdController, 
+              label: isFB ? 'Facebook Page ID' : 'Instagram Business Account ID', 
+              hint: 'Nhập ID...', 
+              icon: Icons.pages
+            ),
             const SizedBox(height: 16),
-            _buildTextField(controller: _controller.accessTokenController, label: 'Page Access Token', hint: 'Nhập mã truy cập trang (Access Token)...', icon: Icons.vpn_key_outlined, obscureText: true),
+            _buildTextField(
+              controller: isFB ? _controller.fbAccessTokenController : _controller.igAccessTokenController, 
+              label: 'Access Token', 
+              hint: 'Nhập mã truy cập (Access Token)...', 
+              icon: Icons.vpn_key_outlined, 
+              obscureText: true
+            ),
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: () => _controller.saveSettings(
